@@ -13,7 +13,7 @@
 Judges can evaluate **VyapaarNiti AI** live immediately using the hosted link above — **all 14 Indian grocery products, studio photos, pricing benchmarks, orders, monthly ration lists, and udhaar khata records come pre-loaded.**
 
 ### Option A: 1-Click Guided Live Demo (Recommended)
-1. Open the **[Live App](https://ais-pre-pa7tjpvdzvkwgjyd46wmi4-767651324260.asia-east1.run.app)**.
+1. Open the **[Live App](https://ai.studio/apps/3b6263ac-0631-48a4-8045-3027cbc9a679)**.
 2. Click **"Poora Live Product Demo Dekhein (7-Step Tour)"** on the home screen.
 3. Click **"Agla Step"** (or turn on **"Auto-Play"**) to tour both the **Dukaandar Portal** and **Customer Digital Dukaan** automatically without typing or adding anything manually.
 
