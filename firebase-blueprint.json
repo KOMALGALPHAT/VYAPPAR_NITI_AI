@@ -1,0 +1,235 @@
+{
+  "entities": {
+    "ShopProfile": {
+      "title": "ShopProfile",
+      "description": "Public store details and default pricing margin settings for the retail shop.",
+      "type": "object",
+      "properties": {
+        "shopName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "ownerName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "address": { "type": "string", "minLength": 4, "maxLength": 240 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 30 },
+        "openingHours": { "type": "string", "minLength": 4, "maxLength": 120 },
+        "deliveryNote": { "type": "string", "maxLength": 160 },
+        "defaultMinMarginPct": { "type": "number" },
+        "freeDeliveryMinOrder": { "type": "number" },
+        "demoSeeded": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "shopName",
+        "ownerName",
+        "address",
+        "phone",
+        "openingHours",
+        "deliveryNote",
+        "defaultMinMarginPct",
+        "freeDeliveryMinOrder",
+        "demoSeeded",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized shopkeeper admin record.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 120 },
+        "addedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "addedBy", "createdAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Public storefront product catalog item (excludes confidential purchase cost).",
+      "type": "object",
+      "properties": {
+        "sku": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "description": { "type": "string", "maxLength": 500 },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "sellingPrice": { "type": "number" },
+        "mrp": { "type": "number" },
+        "stock": { "type": "number" },
+        "lowStockThreshold": { "type": "number" },
+        "imageUrl": { "type": "string", "maxLength": 300 },
+        "isNewArrival": { "type": "boolean" },
+        "isActive": { "type": "boolean" },
+        "viewsCount": { "type": "number" },
+        "soldCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "sku",
+        "name",
+        "category",
+        "description",
+        "unit",
+        "sellingPrice",
+        "mrp",
+        "stock",
+        "lowStockThreshold",
+        "imageUrl",
+        "isNewArrival",
+        "isActive",
+        "viewsCount",
+        "soldCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PricingRecord": {
+      "title": "PricingRecord",
+      "description": "Confidential shopkeeper-only cost, minimum margin, and competitor benchmark data.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "purchasePrice": { "type": "number" },
+        "minMarginPct": { "type": "number" },
+        "competitorPrice": { "type": "number" },
+        "competitorSource": { "type": "string", "maxLength": 100 },
+        "isCompetitorDemo": { "type": "boolean" },
+        "supplierName": { "type": "string", "maxLength": 100 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "productId",
+        "purchasePrice",
+        "minMarginPct",
+        "competitorPrice",
+        "competitorSource",
+        "isCompetitorDemo",
+        "supplierName",
+        "updatedAt"
+      ]
+    },
+    "Offer": {
+      "title": "Offer",
+      "description": "Promotional discount or combo offer shown on the Digital Dukaan.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 300 },
+        "offerType": { "type": "string", "enum": ["percentage", "flat", "combo"] },
+        "discountValue": { "type": "number" },
+        "minOrderAmount": { "type": "number" },
+        "code": { "type": "string", "minLength": 2, "maxLength": 30, "pattern": "^[A-Z0-9_\\-]+$" },
+        "isActive": { "type": "boolean" },
+        "validUntil": { "type": "string", "maxLength": 30 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "description",
+        "offerType",
+        "discountValue",
+        "minOrderAmount",
+        "code",
+        "isActive",
+        "validUntil",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order containing contact and delivery PII restricted to customer owner or admin.",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "customerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "customerPhone": { "type": "string", "minLength": 6, "maxLength": 25 },
+        "fulfillmentType": { "type": "string", "enum": ["delivery", "pickup"] },
+        "deliveryAddress": { "type": "string", "maxLength": 300 },
+        "paymentMethod": { "type": "string", "enum": ["cash_on_delivery", "store_payment", "simulated_upi"] },
+        "paymentStatus": { "type": "string", "enum": ["pending", "simulated_paid", "paid"] },
+        "status": { "type": "string", "enum": ["new", "confirmed", "packing", "ready", "delivered", "cancelled"] },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "offerCode": { "type": "string", "maxLength": 30 },
+        "totalAmount": { "type": "number" },
+        "isDemoOrder": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "orderNumber",
+        "customerUid",
+        "customerName",
+        "customerPhone",
+        "fulfillmentType",
+        "deliveryAddress",
+        "paymentMethod",
+        "paymentStatus",
+        "status",
+        "items",
+        "subtotal",
+        "discountAmount",
+        "offerCode",
+        "totalAmount",
+        "isDemoOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DemandEvent": {
+      "title": "DemandEvent",
+      "description": "Customer search or product view telemetry (explicitly distinct from confirmed purchases).",
+      "type": "object",
+      "properties": {
+        "eventType": { "type": "string", "enum": ["search", "view"] },
+        "queryText": { "type": "string", "maxLength": 100 },
+        "productId": { "type": "string", "maxLength": 128 },
+        "productName": { "type": "string", "maxLength": 120 },
+        "actorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "isDemoEvent": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "eventType",
+        "queryText",
+        "productId",
+        "productName",
+        "actorUid",
+        "isDemoEvent",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/shopProfile/{profileId}": {
+      "schema": { "$ref": "#/entities/ShopProfile" },
+      "description": "Single store profile document (main) storing shop info and default min margin."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Registry of shopkeeper administrator UIDs."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Public retail product catalog synchronized with Digital Dukaan."
+    },
+    "/pricingRecords/{productId}": {
+      "schema": { "$ref": "#/entities/PricingRecord" },
+      "description": "Confidential shopkeeper cost price, min margin, and competitor demo benchmarks."
+    },
+    "/offers/{offerId}": {
+      "schema": { "$ref": "#/entities/Offer" },
+      "description": "Active discounts, percentage offers, and combo deals."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders containing PII, isolated to owning customer or shopkeeper admin."
+    },
+    "/demandEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/DemandEvent" },
+      "description": "Customer search queries and product view events for Pillar 3 demand insights."
+    }
+  }
+}

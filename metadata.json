@@ -1,0 +1,6 @@
+{
+  "name": "VyapaarNiti AI",
+  "description": "Smart Retail Business & Pricing Intelligence Platform with Digital Dukaan storefront for local Indian shopkeepers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
