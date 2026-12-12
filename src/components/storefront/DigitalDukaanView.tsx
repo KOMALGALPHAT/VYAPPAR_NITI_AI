@@ -39,6 +39,7 @@ import type {
   Product,
   ShopProfile,
 } from '../../types';
+import { CelebrationPopup, type CustomerThankYouPopupData } from '../CelebrationPopup';
 import { ProductVisual } from '../ProductVisual';
 
 interface DigitalDukaanViewProps {
@@ -134,6 +135,10 @@ export function DigitalDukaanView({
     discountAmount: number;
     fulfillmentType: FulfillmentType;
     paymentMethod: PaymentMethod;
+    orderedItems: { productId: string; quantity: number }[];
+  } | null>(null);
+  const [thankYouPopup, setThankYouPopup] = useState<{
+    data: CustomerThankYouPopupData;
     orderedItems: { productId: string; quantity: number }[];
   } | null>(null);
 
@@ -369,17 +374,35 @@ export function DigitalDukaanView({
         appliedOffer,
       });
 
+      const orderedItemsSnapshot = cart.map((c) => ({ productId: c.product.id, quantity: c.quantity }));
+      const totalItemCount = cart.reduce((sum, c) => sum + c.quantity, 0);
+
       setConfirmedReceipt({
         orderNumber: receipt.orderNumber,
         totalAmount: receipt.totalAmount,
         discountAmount: receipt.discountAmount,
         fulfillmentType,
         paymentMethod,
-        orderedItems: cart.map((c) => ({ productId: c.product.id, quantity: c.quantity })),
+        orderedItems: orderedItemsSnapshot,
+      });
+      setThankYouPopup({
+        data: {
+          variant: 'customer_thankyou',
+          customerName: name,
+          shopName: shopProfile.shopName,
+          orderNumber: receipt.orderNumber,
+          totalAmount: receipt.totalAmount,
+          discountAmount: receipt.discountAmount,
+          fulfillmentType,
+          paymentMethod,
+          itemCount: totalItemCount,
+        },
+        orderedItems: orderedItemsSnapshot,
       });
       setCart([]);
       setSelectedOfferId('');
-      onNotify(`Aapka Order ${receipt.orderNumber} confirm ho gaya!`, 'success');
+      setCartOpen(false);
+      onNotify(`Dhanyavaad ${name} ji! Aapka Order ${receipt.orderNumber} confirm ho gaya!`, 'success');
     } catch {
       onNotify('Order place karne mein dikkat aayi. Kripya dobara try karein.', 'error');
     } finally {
@@ -1511,6 +1534,31 @@ export function DigitalDukaanView({
           </motion.div>
         )}
       </AnimatePresence>
+      {/* Center-Screen Customer Thank You Celebration Popup */}
+      <CelebrationPopup
+        data={thankYouPopup?.data || null}
+        onClose={() => setThankYouPopup(null)}
+        onSaveToRation={
+          thankYouPopup && thankYouPopup.orderedItems.length > 0
+            ? () => {
+                setRationSaveTrigger({
+                  id: Date.now(),
+                  items: thankYouPopup.orderedItems,
+                  label: `Saved from Order ${thankYouPopup.data.orderNumber}`,
+                });
+                setThankYouPopup(null);
+                onNotify(
+                  'Aapka order "Mahine ka Ration" mein save ho gaya! Agle mahine 1 click mein repeat karein.',
+                  'success'
+                );
+              }
+            : undefined
+        }
+        onTrackOrder={() => {
+          setThankYouPopup(null);
+          setShowOrdersPanel(true);
+        }}
+      />
     </div>
   );
 }

@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
-import { Store, Truck } from 'lucide-react';
+import { CheckCircle2, Store, Truck } from 'lucide-react';
 import { formatINR, round2 } from '../../lib/pricingEngine';
 import type { Order, OrderStatus, PaymentStatus, ProductWithPricing } from '../../types';
+import { CelebrationPopup, type ShopkeeperDeliveredPopupData } from '../CelebrationPopup';
 
 interface OrdersViewProps {
   orders: Order[];
@@ -26,6 +27,7 @@ export function OrdersView({ orders, products, onUpdateOrderStatus, onNotify }: 
   const [fulfillmentFilter, setFulfillmentFilter] = useState<'all' | 'delivery' | 'pickup'>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'delivered' | 'cancelled'>('all');
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [deliveryCelebration, setDeliveryCelebration] = useState<ShopkeeperDeliveredPopupData | null>(null);
 
   const costMap = useMemo(() => {
     const map = new Map<string, number>();
@@ -48,9 +50,28 @@ export function OrdersView({ orders, products, onUpdateOrderStatus, onNotify }: 
   async function handleStatusChange(order: Order, nextStatus: OrderStatus) {
     setUpdatingId(order.id);
     try {
+      const wasAlreadyDelivered = order.status === 'delivered';
       const nextPay = nextStatus === 'delivered' && order.paymentStatus === 'pending' ? 'paid' : order.paymentStatus;
       await onUpdateOrderStatus(order, nextStatus, nextPay);
       onNotify(`Order ${order.orderNumber} ab "${ORDER_STATUS_LABELS[nextStatus]}" mark ho gaya.`, 'success');
+
+      if (nextStatus === 'delivered' && !wasAlreadyDelivered) {
+        const estCost = order.items.reduce(
+          (sum, it) => sum + (costMap.get(it.productId) ?? Math.round(it.unitPrice * 0.82)) * it.quantity,
+          0
+        );
+        const estProfit = round2(Math.max(0, order.totalAmount - estCost));
+        const deliveredCount = orders.filter((o) => o.status === 'delivered').length + 1;
+        setDeliveryCelebration({
+          variant: 'shopkeeper_delivered',
+          orderNumber: order.orderNumber,
+          customerName: order.customerName,
+          totalAmount: order.totalAmount,
+          estimatedProfit: estProfit,
+          fulfillmentType: order.fulfillmentType,
+          deliveredTotalCount: deliveredCount,
+        });
+      }
     } catch {
       onNotify('Order status update nahi ho paya.', 'error');
     } finally {
@@ -187,19 +208,33 @@ export function OrdersView({ orders, products, onUpdateOrderStatus, onNotify }: 
                       </p>
                     </div>
 
-                    <select
-                      aria-label={`Order ${order.orderNumber} status`}
-                      disabled={updatingId === order.id}
-                      value={order.status}
-                      onChange={(e) => handleStatusChange(order, e.target.value as OrderStatus)}
-                      className="px-3 py-2 text-xs font-semibold border border-slate-300 rounded-lg bg-white text-slate-900 cursor-pointer"
-                    >
-                      {ORDER_STATUS_STEPS.map((st) => (
-                        <option key={st} value={st}>
-                          {ORDER_STATUS_LABELS[st]}
-                        </option>
-                      ))}
-                    </select>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {order.status !== 'delivered' && order.status !== 'cancelled' && (
+                        <button
+                          type="button"
+                          disabled={updatingId === order.id}
+                          onClick={() => handleStatusChange(order, 'delivered')}
+                          className="px-3 py-2 text-xs font-bold text-white bg-gradient-to-r from-[#0F766E] to-[#0D9488] hover:from-[#0D655E] hover:to-[#0F766E] rounded-lg inline-flex items-center gap-1 transition-all whitespace-nowrap cursor-pointer disabled:opacity-50"
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          Mark Delivered
+                        </button>
+                      )}
+
+                      <select
+                        aria-label={`Order ${order.orderNumber} status`}
+                        disabled={updatingId === order.id}
+                        value={order.status}
+                        onChange={(e) => handleStatusChange(order, e.target.value as OrderStatus)}
+                        className="px-3 py-2 text-xs font-semibold border border-slate-300 rounded-lg bg-white text-slate-900 cursor-pointer"
+                      >
+                        {ORDER_STATUS_STEPS.map((st) => (
+                          <option key={st} value={st}>
+                            {ORDER_STATUS_LABELS[st]}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                   </div>
                 </div>
 
@@ -225,6 +260,12 @@ export function OrdersView({ orders, products, onUpdateOrderStatus, onNotify }: 
           })}
         </div>
       )}
+
+      {/* Center-Screen Shopkeeper Delivery Celebration Popup */}
+      <CelebrationPopup
+        data={deliveryCelebration}
+        onClose={() => setDeliveryCelebration(null)}
+      />
     </div>
   );
 }
